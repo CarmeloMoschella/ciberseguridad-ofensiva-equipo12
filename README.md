@@ -63,3 +63,10 @@ Códigos de salida: 0 correcto, 2 bloqueado (objetivo no permitido o descargo no
 ## Flujo de trabajo
 
 Una rama por módulo, PR hacia main revisado por otro integrante, commits pequeños con el correo de GitHub de cada quien.
+
+## Avances del Integrante 1 (rama integrante1)
+
+- Módulo de **Inyección SQL (A03:2021)** implementado y probado en `src/exploit/sqli.py` (3 vectores: booleano, UNION y temporal).
+- **Saludo ASCII de bienvenida** (5 diseños originales) y descargo ético con aceptación obligatoria.
+- Mapa de conocimiento del trabajo en [`info_map/`](info_map/index.md).
+- Documentación: [módulo SQLi](docs/modulo-sqli.md) y [banner de bienvenida](docs/banner-bienvenida.md).

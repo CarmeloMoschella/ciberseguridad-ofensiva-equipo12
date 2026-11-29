@@ -1,6 +1,7 @@
 import argparse
 import sys
 
+from src.core import banner
 from src.core.banner import AcceptanceDenied, require_acceptance
 from src.core.targets import TargetNotAllowed, validate_target
 from src.exploit import access, auth, sqli
@@ -61,5 +62,6 @@ def dispatch(args):
 
 
 def main(argv=None):
+    banner.show_greeting()
     args = build_parser().parse_args(argv)
     return dispatch(args)
