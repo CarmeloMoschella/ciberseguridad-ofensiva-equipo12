@@ -1,0 +1,36 @@
+name: dvwa-lab
+
+services:
+  dvwa:
+    build:
+      context: https://github.com/digininja/DVWA.git#2.5
+    image: dvwa-lab/dvwa:2.5
+    environment:
+      DB_SERVER: db
+    depends_on:
+      - db
+    networks:
+      - frontend
+      - backend
+    ports:
+      - "127.0.0.1:4280:80"
+
+  db:
+    image: docker.io/library/mariadb:10.11
+    environment:
+      MYSQL_ROOT_PASSWORD: dvwa
+      MYSQL_DATABASE: dvwa
+      MYSQL_USER: dvwa
+      MYSQL_PASSWORD: p@ssw0rd
+    volumes:
+      - dvwa-db:/var/lib/mysql
+    networks:
+      - backend
+
+networks:
+  frontend:
+  backend:
+    internal: true
+
+volumes:
+  dvwa-db:
