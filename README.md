@@ -63,3 +63,10 @@ Códigos de salida: 0 correcto, 2 bloqueado (objetivo no permitido o descargo no
 ## Flujo de trabajo
 
 Una rama por módulo, PR hacia main revisado por otro integrante, commits pequeños con el correo de GitHub de cada quien.
+
+## Avances del Integrante 3 (rama integrante3)
+
+- Módulo **A07:2021 — Identification and Authentication Failures** (`src/exploit/auth.py`): ausencia de bloqueo por intentos (lista fija de baja intensidad), flags ausentes en la cookie de sesión y enumeración de usuarios. CWE-307 / CWE-1004 / CWE-204; ATT&CK **T1110** / T1539 / T1087.
+- Módulo **A01:2021 — Broken Access Control / IDOR** (`src/exploit/access.py`): acceso a recursos ajenos con sesión **propia y válida** (falla la verificación de propiedad, no la identidad). CWE-639; ATT&CK **T1190**.
+- Pruebas stdlib con servidor falso offline (`tests/test_auth.py` + `tests/test_access.py`, 25 pruebas) y docs: [`docs/auth-a07.md`](docs/auth-a07.md), [`docs/access-a01.md`](docs/access-a01.md).
+- Credenciales y datos de terceros se redactan antes de registrar la evidencia. Reutiliza `src/core/`.
