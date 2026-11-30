@@ -42,7 +42,7 @@ DVWA_HTML = (b"<html><head><title>Damn Vulnerable Web Application (DVWA)</title>
 # =============================================================================
 class TestReconPure(unittest.TestCase):
     def test_is_discovered(self):
-        for code in (200, 301, 302, 403):
+        for code in (200, 301, 302, 401, 403):
             self.assertTrue(recon.is_discovered(code))
         for code in (404, 0, 500, 503):
             self.assertFalse(recon.is_discovered(code))
@@ -201,6 +201,71 @@ class TestIntegrationOffline(unittest.TestCase):
         results = scan.run("http://127.0.0.1:1", None)
         self.assertEqual(results, [])
 
+# =============================================================================
+# 4) Casos limite de scan: cookie en una redireccion y status de error
+# =============================================================================
+class _ScanEdgeHandler(http.server.BaseHTTPRequestHandler):
+    mode = "redirect"  # "redirect" o "error"
+
+    def log_message(self, *args):
+        pass
+
+    def _send(self, status, body=b"", extra=()):
+        self.send_response(status)
+        for key, value in extra:
+            self.send_header(key, value)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if body:
+            self.wfile.write(body)
+
+    def do_GET(self):
+        path = urlparse(self.path).path
+        if self.mode == "error":
+            self._send(500)
+        elif path == "/login.php":
+            self._send(302, extra=(("Location", "/setup.php"),
+                                   ("Set-Cookie", "PHPSESSID=abc; path=/")))
+        else:
+            self._send(200, b"<title>DVWA setup</title>")
+
+
+class TestScanEdgeCases(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = http.server.HTTPServer(("127.0.0.1", 0), _ScanEdgeHandler)
+        cls.port = cls.server.server_address[1]
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.thread.join(timeout=5)
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self._orig_root = evidence.EVIDENCE_ROOT
+        evidence.EVIDENCE_ROOT = Path(self._tmp.name)
+
+    def tearDown(self):
+        evidence.EVIDENCE_ROOT = self._orig_root
+        self._tmp.cleanup()
+
+    def _target(self):
+        return "http://127.0.0.1:%d" % self.port
+
+    def test_php_session_detected_through_redirect(self):
+        _ScanEdgeHandler.mode = "redirect"
+        entry = scan.run(self._target(), None)[0]
+        self.assertIn("PHPSESSID", entry["notes"])
+        self.assertIn("status=200", entry["notes"])
+
+    def test_error_status_is_reported(self):
+        _ScanEdgeHandler.mode = "error"
+        entry = scan.run(self._target(), None)[0]
+        self.assertIn("status=500", entry["notes"])
 
 if __name__ == "__main__":
     unittest.main()

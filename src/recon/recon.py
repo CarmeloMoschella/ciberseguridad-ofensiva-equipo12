@@ -14,7 +14,6 @@ modulo y termina de forma limpia, sin propagar excepciones.
 """
 
 import http.cookiejar
-import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -44,9 +43,9 @@ WORDLIST = (
 )
 
 # Un endpoint se considera DESCUBIERTO si el status pertenece a este conjunto.
-# 404 (y errores de red) significan ausente. 403 cuenta como descubierto porque
+# 404 (y errores de red) significan ausente. 401 igual que 403 cuenta como descubierto porque
 # revela que el recurso existe aunque este protegido.
-DISCOVERED_STATUSES = (200, 301, 302, 403)
+DISCOVERED_STATUSES = (200, 301, 302, 401, 403)
 
 
 class LabUnreachable(Exception):
@@ -81,18 +80,6 @@ def summarize(findings):
 # =============================================================================
 # Cliente HTTP minimo (solo stdlib) con cookiejar y validacion de host
 # =============================================================================
-class _SameHostRedirectHandler(urllib.request.HTTPRedirectHandler):
-    """Defensa en profundidad: rechaza redirecciones que salgan del host autorizado."""
-
-    def __init__(self, allowed_host):
-        self.allowed_host = allowed_host
-
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        host = urllib.parse.urlparse(newurl).hostname
-        if host != self.allowed_host:
-            raise urllib.error.URLError("redireccion a host no autorizado: " + str(host))
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
-
 
 class HttpClient:
     """Transporte HTTP ligero con cookiejar y timeouts. No sigue redirecciones
@@ -173,10 +160,6 @@ def run(target, options, http=None):
             findings.append((path, status, ok))
             print("[%s] %s -> %d (%s)" % (
                 NAME, path, status, "descubierta" if ok else "ausente"))
-            time.sleep(0)  # punto de cesion; sin retardo artificial
-    except LabUnreachable as exc:
-        print("[ERROR] laboratorio no accesible: " + str(exc))
-        return results
     except Exception as exc:  # Nunca propagar: el CLI solo captura NotImplementedError.
         print("[ERROR] fallo inesperado durante el reconocimiento: " + str(exc))
         return results

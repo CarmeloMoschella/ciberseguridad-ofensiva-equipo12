@@ -12,7 +12,7 @@ Ninguno explota nada: solo descubren e identifican.
   `index.php`, `setup.php`, `vulnerabilities/sqli/`, `robots.txt`, ...) haciendo
   un GET a cada ruta. El numero de peticiones esta **acotado** a la wordlist: es
   descubrimiento dirigido (T1595.003 Wordlist Scanning), no fuerza bruta masiva.
-- Clasifica cada ruta como **descubierta** si el status es `200/301/302/403`, y
+- Clasifica cada ruta como **descubierta** si el status es `200/301/302/401/403`, y
   como **ausente** si es `404` o hay error de red.
 - Cliente HTTP minimo (urllib + cookiejar + guardia de host). No sigue
   redirecciones: necesita ver el `301/302` literal para clasificarlo.
@@ -28,12 +28,12 @@ Ninguno explota nada: solo descubren e identifican.
 
 ## Como ejecutarlos
 
-Desde la raiz del worktree (`/root/cybersecurity/wt-int2`), con el laboratorio
+Desde la raiz del repositorio, con el laboratorio
 DVWA escuchando (ejemplo en el puerto 4280):
 
 ```
-python3 -m src recon --target http://127.0.0.1:4280
-python3 -m src scan  --target http://127.0.0.1:4280
+python -m src recon --target http://127.0.0.1:4280
+python -m src scan  --target http://127.0.0.1:4280
 ```
 
 El objetivo se valida contra la lista permitida (`src/core/targets.py`): solo
@@ -72,5 +72,5 @@ Pruebas con `unittest` de la stdlib (NO pytest). Levantan un servidor FALSO
 reales; la evidencia va a un directorio temporal que se limpia al terminar.
 
 ```
-env -C /root/cybersecurity/wt-int2 python3 -m unittest tests.test_recon_scan -v
+python -m unittest tests.test_recon_scan -v
 ```

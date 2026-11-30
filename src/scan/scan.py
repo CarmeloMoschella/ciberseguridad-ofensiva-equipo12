@@ -71,8 +71,13 @@ def has_php_session(headers):
                 values = [one]
     return any("phpsessid" in str(v).lower() for v in values)
 
+def jar_has_php_session(jar):
+    """True si el cookiejar guardo una cookie PHPSESSID (p. ej. puesta en un 302)."""
+    if jar is None:
+        return False
+    return any(c.name.upper() == "PHPSESSID" for c in jar)
 
-def summarize(server, is_dvwa, php):
+def summarize(server, is_dvwa, php, status=None):
     """Resume el servicio/tecnologia detectados de forma determinista (pura)."""
     tech = []
     if is_dvwa:
@@ -80,7 +85,10 @@ def summarize(server, is_dvwa, php):
     if php:
         tech.append("PHP (PHPSESSID)")
     tech_txt = ", ".join(tech) if tech else "sin pistas de tecnologia"
-    return "server=%s; tecnologia=%s" % (server, tech_txt)
+    text = "server=%s; tecnologia=%s" % (server, tech_txt)
+    if status is not None:
+        text += "; status=%s" % status
+    return text
 
 
 # =============================================================================
@@ -153,7 +161,7 @@ def run(target, options, http=None):
     url = base + DEFAULT_PATH
 
     try:
-        _, headers, body = client.get(url)
+        status, headers, body = client.get(url)
     except LabUnreachable as exc:
         print("[ERROR] laboratorio no accesible: " + str(exc))
         return results
@@ -164,15 +172,17 @@ def run(target, options, http=None):
     html = _decode(body)
     server = parse_server_header(headers)
     is_dvwa = looks_like_dvwa(html)
-    php = has_php_session(headers)
-    notes = summarize(server, is_dvwa, php)
+    php = has_php_session(headers) or jar_has_php_session(getattr(client, "jar", None))
+    if status is None or status >= 400:
+        print("[AVISO] %s respondio %s: la identificacion puede ser incompleta" % (url, status))
+    notes = summarize(server, is_dvwa, php, status)
 
     results.append(evidence.record(
         module=NAME, test="scan_service", target=url,
         owasp="N/A", cwe="N/A", attack="T1046",
         vulnerable=False,  # identificacion de servicio, NO vulnerabilidad
         request="GET " + url,
-        response_body="Server: %s | DVWA=%s | PHPSESSID=%s" % (server, is_dvwa, php),
+        response_body="Status: %s | Server: %s | DVWA=%s | PHPSESSID=%s" % (status, server, is_dvwa, php),
         notes=notes,
         root=root,
     ))
