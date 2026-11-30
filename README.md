@@ -63,3 +63,10 @@ Códigos de salida: 0 correcto, 2 bloqueado (objetivo no permitido o descargo no
 ## Flujo de trabajo
 
 Una rama por módulo, PR hacia main revisado por otro integrante, commits pequeños con el correo de GitHub de cada quien.
+
+## Avances del Integrante 4 (rama integrante4)
+
+- Módulo de **reporte** (`src/report/report.py`): consolida la evidencia de `evidence/` en un informe `evidence/report.json` + resumen en texto (conteos por módulo y por categoría OWASP, hallazgos vulnerables).
+- Nuevo subcomando `python3 -m src report` (solo lectura local: no requiere `--target` ni aceptación del banner).
+- Pruebas stdlib (`tests/test_report.py`, 7 pruebas) y documentación en [`docs/reporte.md`](docs/reporte.md).
+- Reutiliza el formato de `src/core/evidence.py`. No modifica otros módulos.
