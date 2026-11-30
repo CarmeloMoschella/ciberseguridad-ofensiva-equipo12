@@ -63,3 +63,10 @@ Códigos de salida: 0 correcto, 2 bloqueado (objetivo no permitido o descargo no
 ## Flujo de trabajo
 
 Una rama por módulo, PR hacia main revisado por otro integrante, commits pequeños con el correo de GitHub de cada quien.
+
+## Avances del Integrante 2 (rama integrante2)
+
+- Módulo de **reconocimiento** (`src/recon/recon.py`, MITRE **T1595**): descubre endpoints a partir de una wordlist acotada (descubrimiento dirigido, no fuerza bruta).
+- Módulo de **escaneo** (`src/scan/scan.py`, MITRE **T1046**): identifica el servicio web (cabecera `Server`, marca DVWA, `PHPSESSID`).
+- Pruebas stdlib con servidor falso offline (`tests/test_recon_scan.py`, 12 pruebas) y documentación en [`docs/recon-scan.md`](docs/recon-scan.md).
+- Reutiliza el núcleo compartido `src/core/` (objetivos, evidencia). No modifica otros módulos.
