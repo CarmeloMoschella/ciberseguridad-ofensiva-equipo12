@@ -23,7 +23,7 @@ en [`lab/README.md`](../lab/README.md).
 |---|---|---|
 | Lista blanca de objetivos | `src/core/targets.py` | Rechaza cualquier host que no sea `127.0.0.1` o `localhost` (código de salida 2). |
 | Banner de descargo | `src/core/banner.py` | Antes de cualquier módulo `exploit`, exige escribir `ACEPTO`; si no, se bloquea (código 2). |
-| Guardia de host en el cliente HTTP | módulos `recon`, `scan`, `exploit` | Rechaza peticiones y redirecciones hacia otro host. |
+| Guardia de host en el cliente HTTP | `recon`, `scan` | Valida que cada petición vaya al host autorizado; `scan` además rechaza redirecciones a otro host y `recon` no sigue redirecciones. |
 | Saneado de evidencia | `src/core/evidence.py` | Reemplaza contraseñas, tokens, cookies y `PHPSESSID` por `[REDACTADO]`. |
 | Integridad de evidencia | `src/core/evidence.py` | Guarda el hash SHA-256 de cada respuesta y de cada archivo de evidencia. |
 | Laboratorio aislado | `lab/compose.yml` | DVWA publicado solo en `127.0.0.1:4280`; la base de datos en una red interna. |

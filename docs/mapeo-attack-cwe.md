@@ -1,9 +1,9 @@
 # Mapeo OWASP / CWE / MITRE ATT&CK
 
 Relación entre cada prueba de la herramienta y las clasificaciones OWASP Top 10 (2021),
-CWE y MITRE ATT&CK. Los valores son los mismos que cada módulo escribe en su evidencia
-(`src/core/evidence.py`).
-
+CWE y MITRE ATT&CK. Los valores de `recon` y `scan` son los que cada módulo escribe en su evidencia
+(`src/core/evidence.py`). Las filas de `sqli`, `auth`, `access` y `report` corresponden a
+módulos en desarrollo y reflejan el mapeo previsto.
 ## Tabla de mapeo
 
 | Módulo | Prueba (`test`) | OWASP 2021 | CWE | MITRE ATT&CK |
