@@ -1,0 +1,14 @@
+{
+  "timestamp_utc": "2026-12-11T15:02:51Z",
+  "module": "access",
+  "test": "broken_access_low",
+  "target": "http://127.0.0.1:4280/vulnerabilities/authbypass/get_user_data.php",
+  "owasp": "A01:2021",
+  "cwe": "CWE-284",
+  "attack": "T1190",
+  "vulnerable": true,
+  "request": "GET http://127.0.0.1:4280/vulnerabilities/authbypass/get_user_data.php (Security=low, sesion no-admin)",
+  "response_excerpt": "[A01] registros ajenos accesibles (REDACTADO): [{\"user_id\": \"1\", \"first_name\": \"admin\", \"surname\": \"[REDACTADO]\"}, {\"user_id\": \"3\", \"first_name\": \"Hack\", \"surname\": \"[REDACTADO]\"}, {\"user_id\": \"4\", \"first_name\": \"Pablo\", \"surname\": \"[REDACTADO]\"}, {\"user_id\": \"5\", \"first_name\": \"Bob\", \"surname\": \"[REDACTADO]\"}]",
+  "response_sha256": "594e20de3060285f0438bb895a7b8de5000337430973ca42909e934cb869086a",
+  "notes": "A01:2021 Broken Access Control. Sesion PROPIA y VALIDA de un usuario NO administrador (gordonb, own_id=2). Con Security=low el endpoint /vulnerabilities/authbypass/get_user_data.php devuelve registros de OTROS usuarios (incluido el admin) sin verificar autorizacion. Frontera con A07: no hay suplantacion de identidad; falla la verificacion de autorizacion en el servidor (CWE-284; a nivel de autorizacion CWE-285).\nregistros_totales=5, ids_ajenos_accesibles=[1, 3, 4, 5]\nuser_id | acceso            | nombre\n      1 | AJENO ACCESIBLE   | admin\n      2 | propio (legitimo) | Gordon\n      3 | AJENO ACCESIBLE   | Hack\n      4 | AJENO ACCESIBLE   | Pablo\n      5 | AJENO ACCESIBLE   | Bob"
+}

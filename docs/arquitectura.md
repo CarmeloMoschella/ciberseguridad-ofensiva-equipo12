@@ -22,7 +22,7 @@ src/
 ├── exploit/
 │   ├── sqli.py      A03 Injection
 │   ├── auth.py      A07 Authentication Failures
-│   └── access.py    A01 Broken Access Control (IDOR)
+│   └── access.py    A01 Broken Access Control (DVWA authbypass)
 └── report/report.py consolidación de evidencia
 ```
 

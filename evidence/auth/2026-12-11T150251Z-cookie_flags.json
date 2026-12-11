@@ -1,0 +1,14 @@
+{
+  "timestamp_utc": "2026-12-11T15:02:51Z",
+  "module": "auth",
+  "test": "cookie_flags",
+  "target": "http://127.0.0.1:4280/login.php",
+  "owasp": "A07:2021",
+  "cwe": "CWE-1004/CWE-614",
+  "attack": "T1539",
+  "vulnerable": true,
+  "request": "GET/POST http://127.0.0.1:4280/login.php (observacion de Set-Cookie)",
+  "response_excerpt": "[cookie_flags] Set-Cookie=[REDACTADO]; path=/; HttpOnly",
+  "response_sha256": "f1cd52cc33bc9cf9c4a61953da54ce1a69a74e1b48f68a00215e031f2c620710",
+  "notes": "Cookie 'security': atributos de seguridad ausentes=[Secure, SameSite]. HttpOnly(CWE-1004) evita robo via XSS; Secure(CWE-614) evita envio en claro; SameSite mitiga CSRF."
+}

@@ -1,266 +1,163 @@
-"""Pruebas del modulo Broken Access Control / IDOR (A01:2021) con unittest.
+"""Pruebas del modulo A01:2021 Broken Access Control (authbypass de DVWA).
 
-Usa UNICAMENTE la stdlib (NO pytest). Incluye:
-  - Unitarias de las funciones puras.
-  - Integracion OFFLINE contra un servidor FALSO (http.server) en 127.0.0.1 que
-    hace login del usuario A y expone GET /api/user/{id} devolviendo 200 con los
-    datos de CUALQUIER id SIN verificar propiedad (vulnerable a IDOR), ejecutando
-    el modulo REAL run(...).
-
-No depende de red externa ni de Docker.
+Offline: levanta un servidor FALSO con la biblioteca estandar que emula el
+comportamiento de DVWA:
+  - login de un usuario no administrador (gordonb),
+  - /security.php para fijar el nivel (low/high),
+  - /vulnerabilities/authbypass/get_user_data.php que, en low, devuelve TODOS
+    los usuarios (broken access control) y, en high, 'Access denied' para un no
+    administrador.
+No requiere Docker ni red externa. Solo stdlib.
 """
-
-import http.server
 import json
-import tempfile
 import threading
 import unittest
-from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
-from src.core import evidence
 from src.exploit import access
 
-# -----------------------------------------------------------------------------
-# Datos de ejemplo del laboratorio falso
-# -----------------------------------------------------------------------------
-FAKE_TOKEN = "0123456789abcdef0123456789abcdef"
-FAKE_SESSION = "idorsessid999"
-
-# Credenciales que ESPERA el servidor falso (literales, independientes del
-# modulo: asi un parcheo de access.LOGIN_* en una prueba no mueve tambien al
-# servidor). Deben coincidir con los valores por defecto del modulo.
-EXPECT_USER = "userA"
-EXPECT_PASS = "passwordA"
-
-# Usuario A (sesion propia) = id 1. Los demas son usuarios ajenos (id 2..5).
-USERS = {
-    1: {"id": 1, "username": "userA", "email": "usera@lab.local", "password": "secretA"},
-    2: {"id": 2, "username": "userB", "email": "userb@lab.local", "password": "secretB"},
-    3: {"id": 3, "username": "userC", "email": "userc@lab.local", "password": "secretC"},
-    4: {"id": 4, "username": "userD", "email": "userd@lab.local", "password": "secretD"},
-    5: {"id": 5, "username": "admin", "email": "admin@lab.local", "password": "rootpass"},
-}
-# Datos sensibles de OTROS usuarios que NUNCA deben aparecer en la evidencia.
-FOREIGN_SECRETS = [u["email"] for i, u in USERS.items() if i != 1]
-FOREIGN_SECRETS += [u["password"] for i, u in USERS.items() if i != 1]
+ALL_USERS = [
+    {"user_id": "1", "first_name": "admin", "surname": "admin"},
+    {"user_id": "2", "first_name": "Gordon", "surname": "Brown"},
+    {"user_id": "3", "first_name": "Hack", "surname": "Me"},
+    {"user_id": "4", "first_name": "Pablo", "surname": "Picasso"},
+    {"user_id": "5", "first_name": "Bob", "surname": "Smith"},
+]
 
 
 # =============================================================================
-# 1) Pruebas unitarias de funciones puras
+# Funciones puras
 # =============================================================================
 class TestPureFunctions(unittest.TestCase):
-    def test_build_resource_url(self):
-        url = access.build_resource_url("http://127.0.0.1:4280/", 3)
-        self.assertEqual(url, "http://127.0.0.1:4280/api/user/3")
+    def test_parse_users_ok(self):
+        body = json.dumps(ALL_USERS)
+        users = access.parse_users(body)
+        self.assertEqual(len(users), 5)
+        self.assertEqual(access.user_id_of(users[0]), 1)
 
-    def test_parse_user_token(self):
-        html = '<input type="hidden" name="user_token" value="%s" />' % FAKE_TOKEN
-        self.assertEqual(access.parse_user_token(html), FAKE_TOKEN)
-        self.assertIsNone(access.parse_user_token("<form></form>"))
-        self.assertIsNone(access.parse_user_token(None))
+    def test_parse_users_rejects_non_list(self):
+        self.assertIsNone(access.parse_users('{"result":"fail"}'))
+        self.assertIsNone(access.parse_users("no json"))
+        self.assertIsNone(access.parse_users(""))
 
-    def test_parse_owner_id(self):
-        self.assertEqual(access.parse_owner_id('{"id": 4, "username": "x"}'), 4)
-        self.assertEqual(access.parse_owner_id(b'{"id": "7"}'), 7)
-        self.assertIsNone(access.parse_owner_id("no json"))
-        self.assertIsNone(access.parse_owner_id('{"username": "x"}'))
+    def test_is_access_denied(self):
+        self.assertTrue(access.is_access_denied('{"result":"fail","error":"Access denied"}'))
+        self.assertFalse(access.is_access_denied(json.dumps(ALL_USERS)))
 
-    def test_is_unauthorized_access_own_resource(self):
-        # El recurso propio con 200 es legitimo, no IDOR.
-        self.assertFalse(access.is_unauthorized_access(200, '{"id": 1}', own_id=1, req_id=1))
+    def test_foreign_users_excludes_own(self):
+        foreign = access.foreign_users(ALL_USERS, access.OWN_ID)
+        ids = sorted(access.user_id_of(u) for u in foreign)
+        self.assertEqual(ids, [1, 3, 4, 5])
 
-    def test_is_unauthorized_access_foreign_200_is_idor(self):
-        # 200 sobre recurso ajeno -> IDOR.
-        self.assertTrue(access.is_unauthorized_access(200, '{"id": 2}', own_id=1, req_id=2))
+    def test_is_broken_access_true_when_foreign_exposed(self):
+        self.assertTrue(access.is_broken_access(200, json.dumps(ALL_USERS), access.OWN_ID))
 
-    def test_is_unauthorized_access_denied_is_safe(self):
-        # Denegaciones correctas sobre recurso ajeno -> NO es IDOR.
-        for status in (401, 403, 404, 500):
-            self.assertFalse(access.is_unauthorized_access(status, "", own_id=1, req_id=2))
+    def test_is_broken_access_false_when_denied(self):
+        denied = '{"result":"fail","error":"Access denied"}'
+        self.assertFalse(access.is_broken_access(200, denied, access.OWN_ID))
 
-    def test_is_unauthorized_access_server_reduces_to_own(self):
-        # Si el servidor ignora el id y devuelve NUESTRO recurso, no es acceso indebido.
-        self.assertFalse(access.is_unauthorized_access(200, '{"id": 1}', own_id=1, req_id=2))
+    def test_is_broken_access_false_when_only_own(self):
+        own_only = json.dumps([{"user_id": "2", "first_name": "Gordon", "surname": "Brown"}])
+        self.assertFalse(access.is_broken_access(200, own_only, access.OWN_ID))
 
-    def test_redact_user_hides_sensitive(self):
-        out = access.redact_user(USERS[2])
-        self.assertEqual(out["id"], 2)
-        self.assertEqual(out["username"], "userB")
-        self.assertEqual(out["email"], "[REDACTADO]")
-        self.assertEqual(out["password"], "[REDACTADO]")
-        self.assertNotIn("userb@lab.local", json.dumps(out))
+    def test_redact_user_redacts_surname_keeps_identity(self):
+        red = access.redact_user(ALL_USERS[0])
+        self.assertEqual(red["user_id"], "1")
+        self.assertEqual(red["first_name"], "admin")
+        self.assertEqual(red["surname"], "[REDACTADO]")
 
-    def test_looks_like_login(self):
-        self.assertTrue(access.looks_like_login("x", "http://h/login.php"))
-        self.assertTrue(access.looks_like_login('<input name="Login" value="Login">', ""))
-        self.assertFalse(access.looks_like_login("<h1>Welcome</h1>", "http://h/index.php"))
-
-    def test_summarize_probes(self):
-        probes = [
-            {"id": 1, "status": 200, "accessible": False, "owner": 1},
-            {"id": 2, "status": 200, "accessible": True, "owner": 2},
-            {"id": 3, "status": 404, "accessible": False, "owner": None},
-        ]
-        table = access.summarize_probes(probes)
+    def test_summarize_users_marks_own_and_foreign(self):
+        table = access.summarize_users(ALL_USERS, access.OWN_ID)
         self.assertIn("propio (legitimo)", table)
         self.assertIn("AJENO ACCESIBLE", table)
-        self.assertIn("denegado (ok)", table)
+        self.assertNotIn("Brown", table)  # apellido redactado
 
 
 # =============================================================================
-# 2) Servidor FALSO vulnerable a IDOR (solo 127.0.0.1)
+# Servidor FALSO para la prueba de integracion
 # =============================================================================
-def _login_form_page():
-    return (b'<html><form action="login.php" method="post">'
-            b'<input type="text" name="username">'
-            b'<input type="password" name="password">'
-            b'<input type="hidden" name="user_token" value="' + FAKE_TOKEN.encode() + b'" />'
-            b'<input type="submit" name="Login" value="Login"></form></html>')
+class _FakeDVWA(BaseHTTPRequestHandler):
+    security = {"level": "low"}  # estado compartido entre peticiones
 
+    def log_message(self, *a):
+        pass
 
-class _FakeIdorHandler(http.server.BaseHTTPRequestHandler):
-    def log_message(self, *args):
-        pass  # silencio en los tests
-
-    def _cookies(self):
-        raw = self.headers.get("Cookie", "")
-        jar = {}
-        for part in raw.split(";"):
-            if "=" in part:
-                k, v = part.strip().split("=", 1)
-                jar[k] = v
-        return jar
-
-    def _send(self, body, status=200, headers=None, ctype="text/html; charset=utf-8"):
-        self.send_response(status)
-        for k, v in (headers or {}).items():
-            self.send_header(k, v)
+    def _send(self, code, body, ctype="text/html"):
+        payload = body.encode("utf-8")
+        self.send_response(code)
         self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Content-Length", str(len(payload)))
         self.end_headers()
-        if body:
-            self.wfile.write(body)
+        self.wfile.write(payload)
 
     def do_GET(self):
-        parsed = urlparse(self.path)
-        path = parsed.path
-        if path == access.LOGIN_PATH:
-            # La pagina de login NO otorga sesion: solo un POST valido lo hace.
-            self._send(_login_form_page())
-        elif path.startswith(access.RESOURCE_PATH + "/"):
-            self._handle_resource(path)
+        if self.path.startswith("/login.php"):
+            self._send(200, '<form><input type="hidden" name="user_token" value="tok123"></form>')
+        elif self.path.startswith("/security.php"):
+            self._send(200, '<form><input type="hidden" name="user_token" value="tok123"></form>')
+        elif self.path.startswith("/vulnerabilities/authbypass/get_user_data.php"):
+            if self.security["level"] == "high":
+                self._send(200, json.dumps({"result": "fail", "error": "Access denied"}), "application/json")
+            else:
+                self._send(200, json.dumps(ALL_USERS), "application/json")
         else:
-            self._send(b"<html>not found</html>", status=404)
+            self._send(404, "not found")
 
     def do_POST(self):
-        length = int(self.headers.get("Content-Length", "0"))
-        body = self.rfile.read(length).decode()
-        fields = parse_qs(body, keep_blank_values=True)
-        path = urlparse(self.path).path
-        if path == access.LOGIN_PATH:
-            ok = (fields.get("username") == [EXPECT_USER]
-                  and fields.get("password") == [EXPECT_PASS]
-                  and fields.get("user_token") == [FAKE_TOKEN])
-            if ok:
-                self._send(b"<html><h1>Welcome userA</h1></html>",
-                           headers={"Set-Cookie": "PHPSESSID=%s; path=/" % FAKE_SESSION})
+        length = int(self.headers.get("Content-Length", 0))
+        raw = self.rfile.read(length).decode("utf-8")
+        if self.path.startswith("/login.php"):
+            # Login correcto para gordonb/abc123: responde con pagina distinta a login.
+            if "username=gordonb" in raw and "password=abc123" in raw:
+                self._send(200, "<p>Welcome to DVWA</p>")
             else:
-                self._send(_login_form_page())
+                self._send(200, '<form name="Login"><input name="user_token" value="tok123"></form>')
+        elif self.path.startswith("/security.php"):
+            if "security=high" in raw:
+                self.security["level"] = "high"
+            elif "security=low" in raw:
+                self.security["level"] = "low"
+            self._send(200, "<p>Security level set</p>")
         else:
-            self._send(b"<html>not found</html>", status=404)
-
-    def _handle_resource(self, path):
-        # Requiere una sesion valida (la del usuario A)...
-        if self._cookies().get("PHPSESSID") != FAKE_SESSION:
-            self._send(b'{"error": "unauthenticated"}', status=401, ctype="application/json")
-            return
-        # ...PERO NO verifica la PROPIEDAD del recurso: devuelve 200 con los datos
-        # de CUALQUIER id -> vulnerable a IDOR (A01:2021 / CWE-639).
-        raw_id = path[len(access.RESOURCE_PATH) + 1:]
-        try:
-            res_id = int(raw_id)
-        except ValueError:
-            self._send(b'{"error": "bad id"}', status=404, ctype="application/json")
-            return
-        user = USERS.get(res_id)
-        if user is None:
-            self._send(b'{"error": "not found"}', status=404, ctype="application/json")
-            return
-        self._send(json.dumps(user).encode(), ctype="application/json")
+            self._send(404, "not found")
 
 
-# =============================================================================
-# 3) Integracion OFFLINE: ejecuta el modulo REAL contra el servidor falso
-# =============================================================================
 class TestIntegrationOffline(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.server = http.server.HTTPServer(("127.0.0.1", 0), _FakeIdorHandler)
-        cls.port = cls.server.server_address[1]
-        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
-        cls.thread.start()
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.server.shutdown()
-        cls.server.server_close()
-        cls.thread.join(timeout=5)
-
     def setUp(self):
-        # Evidencia en un directorio temporal: no ensucia el repo.
-        self._tmp = tempfile.TemporaryDirectory()
-        self._orig_root = evidence.EVIDENCE_ROOT
-        evidence.EVIDENCE_ROOT = Path(self._tmp.name)
+        _FakeDVWA.security["level"] = "low"
+        self.server = HTTPServer(("127.0.0.1", 0), _FakeDVWA)
+        self.port = self.server.server_address[1]
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
 
     def tearDown(self):
-        evidence.EVIDENCE_ROOT = self._orig_root
-        self._tmp.cleanup()
+        self.server.shutdown()
+        self.server.server_close()
 
-    def test_full_run_idor_vulnerable(self):
+    def test_full_run_broken_access(self):
         target = "http://127.0.0.1:%d" % self.port
         results = access.run(target, None)
+        # Dos evidencias: caso vulnerable (low) y control negativo (high).
+        self.assertEqual(len(results), 2)
+        low = next(r for r in results if r["test"] == "broken_access_low")
+        high = next(r for r in results if r["test"] == "control_high")
+        self.assertTrue(low["vulnerable"])
+        self.assertFalse(high["vulnerable"])
+        self.assertEqual(low["owasp"], "A01:2021")
+        self.assertEqual(low["cwe"], "CWE-284")
+        self.assertEqual(low["attack"], "T1190")
+        # La evidencia no filtra apellidos de terceros.
+        self.assertNotIn("Picasso", low["response_excerpt"])
+        self.assertNotIn("Brown", low["response_excerpt"])
 
-        # Una unica evidencia: el test IDOR.
-        self.assertEqual(len(results), 1)
-        idor = results[0]
-        self.assertEqual(idor["test"], "idor")
-        self.assertTrue(idor["vulnerable"])
-
-        # Metadatos OWASP correctos y fichero de evidencia realmente creado.
-        self.assertEqual(idor["owasp"], "A01:2021")
-        self.assertEqual(idor["cwe"], "CWE-639")
-        self.assertEqual(idor["attack"], "T1190")
-        self.assertTrue(Path(idor["file"]).is_file())
-
-        # Los identificadores AJENOS (2..5) fueron accesibles; el propio (1) no se
-        # marca como acceso indebido.
-        for other in ("2", "3", "4", "5"):
-            self.assertIn(other, idor["notes"])
-        self.assertIn("AJENO ACCESIBLE", idor["notes"])
-        self.assertIn("propio (legitimo)", idor["notes"])
-
-        # Redaccion: NINGUN dato sensible de otros usuarios en la evidencia.
-        blob = idor["notes"] + idor["response_excerpt"]
-        for secret in FOREIGN_SECRETS:
-            self.assertNotIn(secret, blob)
-        self.assertIn("[REDACTADO]", idor["response_excerpt"])
-        # El username ajeno si puede aparecer (prueba de que es OTRO usuario).
-        self.assertIn("userB", idor["response_excerpt"])
-
-    def test_lab_unreachable_is_clean(self):
-        # Puerto cerrado -> run termina limpio (sin excepcion) y sin evidencia.
-        results = access.run("http://127.0.0.1:1", None)
-        self.assertEqual(results, [])
-
-    def test_login_failure_is_clean(self):
-        # Credenciales incorrectas -> login falla -> sin evidencia, sin excepcion.
-        orig = access.LOGIN_PASSWORD
-        access.LOGIN_PASSWORD = "wrong-password"
+    def test_login_failure_returns_clean(self):
+        # Fuerza un fallo de login usando credenciales que el fake rechaza.
+        orig_user = access.LOGIN_USER
+        access.LOGIN_USER = "noexiste"
         try:
             results = access.run("http://127.0.0.1:%d" % self.port, None)
         finally:
-            access.LOGIN_PASSWORD = orig
+            access.LOGIN_USER = orig_user
         self.assertEqual(results, [])
 
 

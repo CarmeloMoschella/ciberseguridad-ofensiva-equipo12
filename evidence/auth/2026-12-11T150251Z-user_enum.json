@@ -1,0 +1,14 @@
+{
+  "timestamp_utc": "2026-12-11T15:02:51Z",
+  "module": "auth",
+  "test": "user_enum",
+  "target": "http://127.0.0.1:4280/login.php",
+  "owasp": "A07:2021",
+  "cwe": "CWE-204",
+  "attack": "T1087",
+  "vulnerable": false,
+  "request": "POST http://127.0.0.1:4280/login.php (usuario valido vs invalido, misma contrasena incorrecta)",
+  "response_excerpt": "[user_enum] respuestas difieren=False",
+  "response_sha256": "02486313b83273a952b46befa86c0d1232b3dee8734b863ba86c5ff3b8de4924",
+  "notes": "Comparacion normalizada (sin token) de la respuesta para un usuario valido y uno inexistente: difieren=False. Si difieren, el login revela que cuentas existen."
+}

@@ -1,0 +1,14 @@
+{
+  "timestamp_utc": "2026-12-11T15:02:51Z",
+  "module": "auth",
+  "test": "no_lockout",
+  "target": "http://127.0.0.1:4280/login.php",
+  "owasp": "A07:2021",
+  "cwe": "CWE-307",
+  "attack": "T1110",
+  "vulnerable": true,
+  "request": "POST http://127.0.0.1:4280/login.php x5 (credenciales de laboratorio REDACTADAS: admin/[REDACTADO len=8], gordonb/[REDACTADO len=6], 1337/[REDACTADO len=7], pablo/[REDACTADO len=7], smithy/[REDACTADO len=8])",
+  "response_excerpt": "[no_lockout] intentos admitidos sin bloqueo=5/5",
+  "response_sha256": "28ec5fb6037f9e1cc4fe3656fae18e81239e932db330864c80d5ecdc1bb91244",
+  "notes": "Se probaron 5 pares usuario/contrasena de laboratorio (contrasenas REDACTADAS); intentos admitidos sin bloqueo=5/5. Sin control de bloqueo => fuerza bruta viable."
+}

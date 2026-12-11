@@ -1,0 +1,14 @@
+{
+  "timestamp_utc": "2026-12-11T15:02:51Z",
+  "module": "access",
+  "test": "control_high",
+  "target": "http://127.0.0.1:4280/vulnerabilities/authbypass/get_user_data.php",
+  "owasp": "A01:2021",
+  "cwe": "CWE-284",
+  "attack": "T1190",
+  "vulnerable": false,
+  "request": "GET http://127.0.0.1:4280/vulnerabilities/authbypass/get_user_data.php (Security=high, sesion no-admin)",
+  "response_excerpt": "[control] respuesta del servidor: {\"result\":\"fail\",\"error\":\"Access denied\"}",
+  "response_sha256": "d3a26e6432d3e88526d184b29ff1ae8148ce6d37c287f830da0f3ed57f7c353c",
+  "notes": "Control negativo. Con Security=high el mismo usuario no administrador recibe 'Access denied': el control de acceso SI esta presente. Confirma que el modulo no reporta falso positivo. acceso_denegado=si"
+}

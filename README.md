@@ -81,7 +81,7 @@ Una rama por módulo, PR hacia main revisado por otro integrante, commits peque�
 ## Avances del Integrante 3 (rama integrante3)
 
 - Módulo **A07:2021 — Identification and Authentication Failures** (`src/exploit/auth.py`): ausencia de bloqueo por intentos (lista fija de baja intensidad), flags ausentes en la cookie de sesión y enumeración de usuarios. CWE-307 / CWE-1004 / CWE-204; ATT&CK **T1110** / T1539 / T1087.
-- Módulo **A01:2021 — Broken Access Control / IDOR** (`src/exploit/access.py`): acceso a recursos ajenos con sesión **propia y válida** (falla la verificación de propiedad, no la identidad). CWE-639; ATT&CK **T1190**.
+- Módulo **A01:2021 — Broken Access Control** (`src/exploit/access.py`): con sesión **propia y válida** de un usuario no administrador, el endpoint `authbypass/get_user_data.php` de DVWA expone datos de otros usuarios sin verificar autorización (falla la autorización, no la identidad). Incluye **control negativo** (Security=high → *Access denied*). CWE-284/CWE-285; ATT&CK **T1190**. Ver nota sobre el cambio respecto al IDOR del anteproyecto en [`docs/access-a01.md`](docs/access-a01.md).
 - Pruebas stdlib con servidor falso offline (`tests/test_auth.py` + `tests/test_access.py`, 25 pruebas) y docs: [`docs/auth-a07.md`](docs/auth-a07.md), [`docs/access-a01.md`](docs/access-a01.md).
 - Credenciales y datos de terceros se redactan antes de registrar la evidencia. Reutiliza `src/core/`.
 

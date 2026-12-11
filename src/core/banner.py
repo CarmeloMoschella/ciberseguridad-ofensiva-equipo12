@@ -32,7 +32,6 @@ def show_greeting(stream_out=None, rng=None):
 def require_acceptance(stream_in=None, stream_out=None):
     stream_in = stream_in or sys.stdin
     stream_out = stream_out or sys.stdout
-    show_greeting(stream_out)
     stream_out.write(BANNER)
     stream_out.write("Escriba " + ACCEPT_WORD + " para continuar: ")
     stream_out.flush()

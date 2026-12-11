@@ -1,0 +1,110 @@
+{
+  "generated_utc": "2026-12-11T15:02:57Z",
+  "total": 10,
+  "vulnerable": 6,
+  "by_module": {
+    "access": 2,
+    "auth": 3,
+    "recon": 1,
+    "scan": 1,
+    "sqli": 3
+  },
+  "by_owasp": {
+    "A01:2021": 2,
+    "A03:2021": 3,
+    "A07:2021": 3,
+    "N/A": 2
+  },
+  "findings": [
+    {
+      "module": "recon",
+      "test": "recon_endpoints",
+      "owasp": "N/A",
+      "cwe": "N/A",
+      "attack": "T1595",
+      "vulnerable": false,
+      "timestamp_utc": "2026-12-11T15:02:37Z"
+    },
+    {
+      "module": "scan",
+      "test": "scan_service",
+      "owasp": "N/A",
+      "cwe": "N/A",
+      "attack": "T1046",
+      "vulnerable": false,
+      "timestamp_utc": "2026-12-11T15:02:37Z"
+    },
+    {
+      "module": "sqli",
+      "test": "boolean_or",
+      "owasp": "A03:2021",
+      "cwe": "CWE-89",
+      "attack": "T1190",
+      "vulnerable": true,
+      "timestamp_utc": "2026-12-11T15:02:44Z"
+    },
+    {
+      "module": "sqli",
+      "test": "union_dump",
+      "owasp": "A03:2021",
+      "cwe": "CWE-89",
+      "attack": "T1190",
+      "vulnerable": true,
+      "timestamp_utc": "2026-12-11T15:02:44Z"
+    },
+    {
+      "module": "sqli",
+      "test": "time_based",
+      "owasp": "A03:2021",
+      "cwe": "CWE-89",
+      "attack": "T1190",
+      "vulnerable": true,
+      "timestamp_utc": "2026-12-11T15:02:50Z"
+    },
+    {
+      "module": "access",
+      "test": "broken_access_low",
+      "owasp": "A01:2021",
+      "cwe": "CWE-284",
+      "attack": "T1190",
+      "vulnerable": true,
+      "timestamp_utc": "2026-12-11T15:02:51Z"
+    },
+    {
+      "module": "access",
+      "test": "control_high",
+      "owasp": "A01:2021",
+      "cwe": "CWE-284",
+      "attack": "T1190",
+      "vulnerable": false,
+      "timestamp_utc": "2026-12-11T15:02:51Z"
+    },
+    {
+      "module": "auth",
+      "test": "cookie_flags",
+      "owasp": "A07:2021",
+      "cwe": "CWE-1004/CWE-614",
+      "attack": "T1539",
+      "vulnerable": true,
+      "timestamp_utc": "2026-12-11T15:02:51Z"
+    },
+    {
+      "module": "auth",
+      "test": "no_lockout",
+      "owasp": "A07:2021",
+      "cwe": "CWE-307",
+      "attack": "T1110",
+      "vulnerable": true,
+      "timestamp_utc": "2026-12-11T15:02:51Z"
+    },
+    {
+      "module": "auth",
+      "test": "user_enum",
+      "owasp": "A07:2021",
+      "cwe": "CWE-204",
+      "attack": "T1087",
+      "vulnerable": false,
+      "timestamp_utc": "2026-12-11T15:02:51Z"
+    }
+  ]
+}

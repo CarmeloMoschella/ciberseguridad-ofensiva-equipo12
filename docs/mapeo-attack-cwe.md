@@ -16,14 +16,15 @@ módulos en desarrollo y reflejan el mapeo previsto.
 | auth | `no_lockout` | A07:2021 Identification and Authentication Failures | CWE-307 Improper Restriction of Excessive Authentication Attempts | T1110 Brute Force |
 | auth | `cookie_flags` | A07:2021 Identification and Authentication Failures | CWE-1004 Sensitive Cookie Without 'HttpOnly' / CWE-614 Sensitive Cookie Without 'Secure' | T1539 Steal Web Session Cookie |
 | auth | `user_enum` | A07:2021 Identification and Authentication Failures | CWE-204 Observable Response Discrepancy | T1087 Account Discovery |
-| access | `idor` | A01:2021 Broken Access Control | CWE-639 Authorization Bypass Through User-Controlled Key | T1190 Exploit Public-Facing Application |
+| access | `broken_access_low` | A01:2021 Broken Access Control | CWE-284 Improper Access Control / CWE-285 Improper Authorization | T1190 Exploit Public-Facing Application |
+| access | `control_high` | A01:2021 Broken Access Control (control negativo: acceso denegado) | CWE-284 Improper Access Control | T1190 Exploit Public-Facing Application |
 | report | — | — | — | — (consolida la evidencia, no ataca) |
 
 ## Cobertura por categoría OWASP
 
 | OWASP 2021 | Módulo | Pruebas |
 |---|---|---|
-| A01:2021 Broken Access Control | `src/exploit/access.py` | 1 |
+| A01:2021 Broken Access Control | `src/exploit/access.py` | 2 (1 vulnerable + 1 control negativo) |
 | A03:2021 Injection | `src/exploit/sqli.py` | 3 |
 | A07:2021 Identification and Authentication Failures | `src/exploit/auth.py` | 3 |
 
