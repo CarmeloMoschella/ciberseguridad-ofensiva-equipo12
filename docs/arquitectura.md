@@ -2,6 +2,11 @@
 
 CLI en Python 3, solo biblioteca estándar. Punto de entrada: `python -m src <comando>`.
 
+> **Estado de implementación:** `core`, `recon` y `scan` están implementados y probados
+> contra el laboratorio. Los módulos `exploit` (`sqli`, `auth`, `access`) y `report` están
+> en desarrollo (una rama por integrante); este documento describe la **arquitectura objetivo**
+> del proyecto completo.
+
 ## Estructura
 
 ```
