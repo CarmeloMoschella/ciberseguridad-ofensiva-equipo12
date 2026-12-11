@@ -1,0 +1,14 @@
+{
+  "timestamp_utc": "2026-12-10T21:53:28Z",
+  "module": "scan",
+  "test": "scan_service",
+  "target": "http://127.0.0.1:4280/login.php",
+  "owasp": "N/A",
+  "cwe": "N/A",
+  "attack": "T1046",
+  "vulnerable": false,
+  "request": "GET http://127.0.0.1:4280/login.php",
+  "response_excerpt": "Status: 200 | Server: Apache/2.4.71 (Debian) | DVWA=True | PHPSESSID=[REDACTADO]",
+  "response_sha256": "3d103ba4ad66c2539cd2ee8e68fbe5f1c182d67acda363bea47e597ed768e6de",
+  "notes": "server=Apache/2.4.71 (Debian); tecnologia=DVWA, PHP (PHPSESSID); status=200"
+}
