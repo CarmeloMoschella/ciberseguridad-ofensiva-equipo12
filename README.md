@@ -70,3 +70,10 @@ Una rama por módulo, PR hacia main revisado por otro integrante, commits peque�
 - Módulo de **escaneo** (`src/scan/scan.py`, MITRE **T1046**): identifica el servicio web (cabecera `Server`, marca DVWA, `PHPSESSID`).
 - Pruebas stdlib con servidor falso offline (`tests/test_recon_scan.py`, 12 pruebas) y documentación en [`docs/recon-scan.md`](docs/recon-scan.md).
 - Reutiliza el núcleo compartido `src/core/` (objetivos, evidencia). No modifica otros módulos.
+
+## Avances del Integrante 1 (rama integrante1)
+
+- Módulo de **Inyección SQL (A03:2021)** implementado y probado en `src/exploit/sqli.py` (3 vectores: booleano, UNION y temporal).
+- **Saludo ASCII de bienvenida** (5 diseños originales) y descargo ético con aceptación obligatoria.
+- Mapa de conocimiento del trabajo en [`info_map/`](info_map/index.md).
+- Documentación: [módulo SQLi](docs/modulo-sqli.md) y [banner de bienvenida](docs/banner-bienvenida.md).
