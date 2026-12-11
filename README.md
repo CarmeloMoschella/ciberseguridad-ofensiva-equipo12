@@ -84,3 +84,10 @@ Una rama por módulo, PR hacia main revisado por otro integrante, commits peque�
 - Módulo **A01:2021 — Broken Access Control / IDOR** (`src/exploit/access.py`): acceso a recursos ajenos con sesión **propia y válida** (falla la verificación de propiedad, no la identidad). CWE-639; ATT&CK **T1190**.
 - Pruebas stdlib con servidor falso offline (`tests/test_auth.py` + `tests/test_access.py`, 25 pruebas) y docs: [`docs/auth-a07.md`](docs/auth-a07.md), [`docs/access-a01.md`](docs/access-a01.md).
 - Credenciales y datos de terceros se redactan antes de registrar la evidencia. Reutiliza `src/core/`.
+
+## Avances del Integrante 4 (rama integrante4)
+
+- Módulo de **reporte** (`src/report/report.py`): consolida la evidencia de `evidence/` en un informe `evidence/report.json` + resumen en texto (conteos por módulo y por categoría OWASP, hallazgos vulnerables).
+- Nuevo subcomando `python3 -m src report` (solo lectura local: no requiere `--target` ni aceptación del banner).
+- Pruebas stdlib (`tests/test_report.py`, 7 pruebas) y documentación en [`docs/reporte.md`](docs/reporte.md).
+- Reutiliza el formato de `src/core/evidence.py`. No modifica otros módulos.
