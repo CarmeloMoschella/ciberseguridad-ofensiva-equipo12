@@ -10,20 +10,20 @@ Herramienta de línea de comandos en Python 3 (solo biblioteca estándar) que au
 
 | OWASP 2021 | Módulo | Responsable |
 |---|---|---|
-| A03:2021 Injection (SQLi) | src/exploit/sqli | Carmelo |
-| A07:2021 Identification and Authentication Failures | src/exploit/auth | Por asignar |
-| A01:2021 Broken Access Control | src/exploit/access | Por asignar |
+| A03:2021 Injection (SQLi) | src/exploit/sqli | Manuel Negrón (manu-neg) |
+| A07:2021 Identification and Authentication Failures | src/exploit/auth | Carmelo Moschella (CarmeloMoschella) |
+| A01:2021 Broken Access Control | src/exploit/access | Carmelo Moschella (CarmeloMoschella) |
 
 ## Roles
 
-| Integrante | Rol | Rama |
-|---|---|---|
-| Carmelo | Líder técnico, explotación SQLi | feat/exploit-sqli |
-| Manuel | Por asignar | |
-| Stefano | Por asignar | |
-| José | Por asignar | |
+| Integrante | GitHub | Rol y módulo técnico | Rama |
+|---|---|---|---|
+| Manuel Negrón | manu-neg | Líder técnico · explotación SQLi (A03) · salvaguardas éticas | integrante1 |
+| José Gomez | josegg29 | Reconocimiento y escaneo · entradas de la CLI | integrante2 |
+| Carmelo Moschella | CarmeloMoschella | Autenticación (A07) y control de acceso / IDOR (A01) | integrante3 |
+| Stefano Libertella | Thiun | Reporte, documentación y entorno Docker | integrante4 |
 
-Módulos pendientes de asignar: core (banner, objetivos, evidencias), recon, scan, autenticación, control de acceso, reporte.
+El módulo `core` (banner, validación de objetivos, evidencia) es compartido por el equipo.
 
 ## Estructura
 
