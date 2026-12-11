@@ -1,10 +1,12 @@
 import argparse
 import sys
 
+from src.core import banner
 from src.core.banner import AcceptanceDenied, require_acceptance
 from src.core.targets import TargetNotAllowed, validate_target
 from src.exploit import access, auth, sqli
 from src.recon import recon
+from src.report import report
 from src.scan import scan
 
 EXPLOITS = {m.NAME: m for m in (sqli, auth, access)}
@@ -25,6 +27,8 @@ def build_parser():
     p_scan = sub.add_parser(scan.NAME, help=scan.DESCRIPTION)
     p_scan.add_argument("--target", required=True)
 
+    sub.add_parser(report.NAME, help=report.DESCRIPTION)
+
     p_exploit = sub.add_parser("exploit", help="Explotacion controlada")
     exploit_sub = p_exploit.add_subparsers(dest="module", required=True)
     for name, module in EXPLOITS.items():
@@ -34,6 +38,10 @@ def build_parser():
 
 
 def dispatch(args):
+    if args.command == report.NAME:
+        report.run(args)  # solo lectura local: sin target ni aceptacion
+        return EXIT_OK
+
     try:
         validate_target(args.target)
     except TargetNotAllowed as exc:
@@ -61,5 +69,6 @@ def dispatch(args):
 
 
 def main(argv=None):
+    banner.show_greeting()
     args = build_parser().parse_args(argv)
     return dispatch(args)

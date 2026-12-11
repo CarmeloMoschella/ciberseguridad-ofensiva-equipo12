@@ -70,3 +70,24 @@ Una rama por módulo, PR hacia main revisado por otro integrante, commits peque�
 - Módulo de **escaneo** (`src/scan/scan.py`, MITRE **T1046**): identifica el servicio web (cabecera `Server`, marca DVWA, `PHPSESSID`).
 - Pruebas stdlib con servidor falso offline (`tests/test_recon_scan.py`, 12 pruebas) y documentación en [`docs/recon-scan.md`](docs/recon-scan.md).
 - Reutiliza el núcleo compartido `src/core/` (objetivos, evidencia). No modifica otros módulos.
+
+## Avances del Integrante 1 (rama integrante1)
+
+- Módulo de **Inyección SQL (A03:2021)** implementado y probado en `src/exploit/sqli.py` (3 vectores: booleano, UNION y temporal).
+- **Saludo ASCII de bienvenida** (5 diseños originales) y descargo ético con aceptación obligatoria.
+- Mapa de conocimiento del trabajo en [`info_map/`](info_map/index.md).
+- Documentación: [módulo SQLi](docs/modulo-sqli.md) y [banner de bienvenida](docs/banner-bienvenida.md).
+
+## Avances del Integrante 3 (rama integrante3)
+
+- Módulo **A07:2021 — Identification and Authentication Failures** (`src/exploit/auth.py`): ausencia de bloqueo por intentos (lista fija de baja intensidad), flags ausentes en la cookie de sesión y enumeración de usuarios. CWE-307 / CWE-1004 / CWE-204; ATT&CK **T1110** / T1539 / T1087.
+- Módulo **A01:2021 — Broken Access Control** (`src/exploit/access.py`): con sesión **propia y válida** de un usuario no administrador, el endpoint `authbypass/get_user_data.php` de DVWA expone datos de otros usuarios sin verificar autorización (falla la autorización, no la identidad). Incluye **control negativo** (Security=high → *Access denied*). CWE-284/CWE-285; ATT&CK **T1190**. Ver nota sobre el cambio respecto al IDOR del anteproyecto en [`docs/access-a01.md`](docs/access-a01.md).
+- Pruebas stdlib con servidor falso offline (`tests/test_auth.py` + `tests/test_access.py`, 25 pruebas) y docs: [`docs/auth-a07.md`](docs/auth-a07.md), [`docs/access-a01.md`](docs/access-a01.md).
+- Credenciales y datos de terceros se redactan antes de registrar la evidencia. Reutiliza `src/core/`.
+
+## Avances del Integrante 4 (rama integrante4)
+
+- Módulo de **reporte** (`src/report/report.py`): consolida la evidencia de `evidence/` en un informe `evidence/report.json` + resumen en texto (conteos por módulo y por categoría OWASP, hallazgos vulnerables).
+- Nuevo subcomando `python3 -m src report` (solo lectura local: no requiere `--target` ni aceptación del banner).
+- Pruebas stdlib (`tests/test_report.py`, 7 pruebas) y documentación en [`docs/reporte.md`](docs/reporte.md).
+- Reutiliza el formato de `src/core/evidence.py`. No modifica otros módulos.

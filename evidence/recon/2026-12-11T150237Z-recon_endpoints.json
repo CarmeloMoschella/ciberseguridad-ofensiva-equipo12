@@ -1,0 +1,14 @@
+{
+  "timestamp_utc": "2026-12-11T15:02:37Z",
+  "module": "recon",
+  "test": "recon_endpoints",
+  "target": "http://127.0.0.1:4280",
+  "owasp": "N/A",
+  "cwe": "N/A",
+  "attack": "T1595",
+  "vulnerable": false,
+  "request": "GET x10 rutas de la wordlist",
+  "response_excerpt": "rutas descubiertas: login.php, index.php, setup.php, security.php, instructions.php, robots.txt, vulnerabilities/sqli/, vulnerabilities/brute/, vulnerabilities/exec/, vulnerabilities/xss_r/",
+  "response_sha256": "1ac6cc547fc7939203e8aa33762a158b01b3817f257a3a826062ab627542ce4c",
+  "notes": "descubiertas=10/10: login.php (200), index.php (302), setup.php (200), security.php (302), instructions.php (200), robots.txt (200), vulnerabilities/sqli/ (302), vulnerabilities/brute/ (302), vulnerabilities/exec/ (302), vulnerabilities/xss_r/ (302)"
+}

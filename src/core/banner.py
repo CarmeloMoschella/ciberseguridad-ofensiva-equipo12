@@ -1,5 +1,7 @@
 import sys
 
+from src.core import art
+
 BANNER = """
 ==============================================================
  HERRAMIENTA DE AUDITORIA OFENSIVA - USO ACADEMICO
@@ -19,6 +21,12 @@ ACCEPT_WORD = "ACEPTO"
 
 class AcceptanceDenied(Exception):
     pass
+
+
+def show_greeting(stream_out=None, rng=None):
+    stream_out = stream_out or sys.stdout
+    stream_out.write(art.greeting(rng) + "\n")
+    stream_out.flush()
 
 
 def require_acceptance(stream_in=None, stream_out=None):
